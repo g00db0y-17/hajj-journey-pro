@@ -36,7 +36,13 @@ export default function AdminApplications() {
                   {Object.entries(app.data).filter(([key]) => key !== 'selectedPackage').map(([key, value]) => (
                     <div key={key}>
                       <p className="text-xs text-muted-foreground">{getFieldLabel(key)}</p>
-                      <p className="text-sm font-medium text-foreground">{value || '—'}</p>
+                      {value && value.startsWith('data:image') ? (
+                        <img src={value} alt={getFieldLabel(key)} className="w-20 h-20 object-cover rounded border mt-1" />
+                      ) : value && value.startsWith('data:') ? (
+                        <a href={value} download className="text-sm font-medium text-primary underline">Download File</a>
+                      ) : (
+                        <p className="text-sm font-medium text-foreground">{value || '—'}</p>
+                      )}
                     </div>
                   ))}
                   <div>
