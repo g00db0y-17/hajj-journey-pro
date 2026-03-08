@@ -10,6 +10,7 @@ const navLinks = [
   { name: 'Packages', path: '/packages' },
   { name: 'About', path: '/about' },
   { name: 'Contact', path: '/contact' },
+  { name: 'Admin', path: '/admin/login' },
 ];
 
 export default function Navbar() {
