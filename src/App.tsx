@@ -16,6 +16,7 @@ import AdminLayout from "@/pages/admin/AdminLayout";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminPackages from "@/pages/admin/AdminPackages";
 import AdminApplications from "@/pages/admin/AdminApplications";
+import AdminFormFields from "@/pages/admin/AdminFormFields";
 import AdminSettings from "@/pages/admin/AdminSettings";
 import NotFound from "./pages/NotFound";
 
@@ -45,6 +46,7 @@ const App = () => (
               <Route index element={<AdminDashboard />} />
               <Route path="packages" element={<AdminPackages />} />
               <Route path="applications" element={<AdminApplications />} />
+              <Route path="form-fields" element={<AdminFormFields />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
 

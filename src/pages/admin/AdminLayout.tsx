@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, FileText, Settings, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Package, FileText, Settings, LogOut, Menu, X, FormInput } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,7 @@ const adminLinks = [
   { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
   { name: 'Packages', path: '/admin/packages', icon: Package },
   { name: 'Applications', path: '/admin/applications', icon: FileText },
+  { name: 'Form Fields', path: '/admin/form-fields', icon: FormInput },
   { name: 'Settings', path: '/admin/settings', icon: Settings },
 ];
 

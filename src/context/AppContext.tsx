@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { HajjPackage, Application, SiteSettings, defaultPackages, defaultSettings } from '@/data/types';
+import { HajjPackage, Application, SiteSettings, FormField, defaultPackages, defaultSettings, defaultFormFields } from '@/data/types';
 
 interface AppContextType {
   packages: HajjPackage[];
   applications: Application[];
   settings: SiteSettings;
+  formFields: FormField[];
   isAdmin: boolean;
   addPackage: (pkg: Omit<HajjPackage, 'id'>) => void;
   updatePackage: (id: string, pkg: Partial<HajjPackage>) => void;
@@ -12,6 +13,10 @@ interface AppContextType {
   addApplication: (app: Omit<Application, 'id' | 'status' | 'createdAt'>) => void;
   updateApplicationStatus: (id: string, status: Application['status']) => void;
   updateSettings: (settings: Partial<SiteSettings>) => void;
+  setFormFields: (fields: FormField[]) => void;
+  addFormField: (field: Omit<FormField, 'id' | 'order'>) => void;
+  updateFormField: (id: string, field: Partial<FormField>) => void;
+  deleteFormField: (id: string) => void;
   login: (password: string) => boolean;
   logout: () => void;
 }
@@ -22,6 +27,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [packages, setPackages] = useState<HajjPackage[]>(defaultPackages);
   const [applications, setApplications] = useState<Application[]>([]);
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
+  const [formFields, setFormFieldsState] = useState<FormField[]>(defaultFormFields);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const addPackage = useCallback((pkg: Omit<HajjPackage, 'id'>) => {
@@ -53,6 +59,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings(prev => ({ ...prev, ...newSettings }));
   }, []);
 
+  const setFormFields = useCallback((fields: FormField[]) => {
+    setFormFieldsState(fields);
+  }, []);
+
+  const addFormField = useCallback((field: Omit<FormField, 'id' | 'order'>) => {
+    setFormFieldsState(prev => {
+      const maxOrder = prev.length > 0 ? Math.max(...prev.map(f => f.order)) : 0;
+      return [...prev, { ...field, id: Date.now().toString(), order: maxOrder + 1 }];
+    });
+  }, []);
+
+  const updateFormField = useCallback((id: string, field: Partial<FormField>) => {
+    setFormFieldsState(prev => prev.map(f => f.id === id ? { ...f, ...field } : f));
+  }, []);
+
+  const deleteFormField = useCallback((id: string) => {
+    setFormFieldsState(prev => prev.filter(f => f.id !== id));
+  }, []);
+
   const login = useCallback((password: string) => {
     if (password === 'admin123') {
       setIsAdmin(true);
@@ -65,10 +90,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      packages, applications, settings, isAdmin,
+      packages, applications, settings, formFields, isAdmin,
       addPackage, updatePackage, deletePackage,
       addApplication, updateApplicationStatus,
       updateSettings: updateSettingsHandler,
+      setFormFields, addFormField, updateFormField, deleteFormField,
       login, logout,
     }}>
       {children}
