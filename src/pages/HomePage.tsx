@@ -71,7 +71,7 @@ export default function HomePage() {
               <Button variant="hero" size="xl">View Hajj Packages</Button>
             </Link>
             <Link to="/contact">
-              <Button variant="outline" size="xl" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+              <Button size="xl" className="bg-transparent border-2 border-secondary text-secondary font-semibold hover:bg-secondary hover:text-foreground transition-all">
                 Contact Us
               </Button>
             </Link>
