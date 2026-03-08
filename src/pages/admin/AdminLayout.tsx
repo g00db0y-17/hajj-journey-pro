@@ -63,7 +63,7 @@ export default function AdminLayout() {
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-primary-foreground/10">
           <div className="flex gap-2">
             <Link to="/" className="flex-1">
-              <Button variant="outline" size="sm" className="w-full border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground text-xs">
+              <Button size="sm" className="w-full gold-gradient text-foreground text-xs font-semibold hover:opacity-90">
                 View Site
               </Button>
             </Link>
