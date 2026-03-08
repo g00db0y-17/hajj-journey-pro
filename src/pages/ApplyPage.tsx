@@ -99,7 +99,23 @@ export default function ApplyPage() {
         return (
           <div className="space-y-2">
             {labelEl}
-            <Input id={field.id} type="file" accept="image/*,.pdf" className="cursor-pointer" />
+            <Input id={field.id} type="file" accept="image/*,.pdf" className="cursor-pointer"
+              onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  if (file.size > 5 * 1024 * 1024) {
+                    toast({ title: 'File too large (max 5MB)', variant: 'destructive' });
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => updateField(field.id, reader.result as string);
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+            {formData[field.id] && (
+              <img src={formData[field.id]} alt="Preview" className="w-20 h-20 object-cover rounded border" />
+            )}
             <p className="text-xs text-muted-foreground">Accepted: JPG, PNG, PDF (Max 5MB)</p>
           </div>
         );
