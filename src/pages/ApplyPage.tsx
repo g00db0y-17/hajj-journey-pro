@@ -12,28 +12,34 @@ import { CheckCircle } from 'lucide-react';
 export default function ApplyPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { packages, addApplication } = useApp();
+  const { packages, formFields, addApplication } = useApp();
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState<Record<string, string>>({});
+  const [selectedPackage, setSelectedPackage] = useState(id || '');
 
-  const [form, setForm] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
-    passportNumber: '',
-    address: '',
-    packageId: id || '',
-  });
+  const sortedFields = [...formFields].sort((a, b) => a.order - b.order);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.fullName || !form.phone || !form.email || !form.passportNumber || !form.address || !form.packageId) {
-      toast({ title: 'Please fill all required fields', variant: 'destructive' });
+    // Check required fields
+    for (const field of sortedFields) {
+      if (field.required && !formData[field.id] && field.type !== 'file') {
+        toast({ title: `Please fill ${field.label}`, variant: 'destructive' });
+        return;
+      }
+    }
+    if (!selectedPackage) {
+      toast({ title: 'Please select a package', variant: 'destructive' });
       return;
     }
-    addApplication(form);
+    addApplication({ packageId: selectedPackage, data: { ...formData, selectedPackage } });
     setSubmitted(true);
     toast({ title: 'Application Submitted!', description: 'We will contact you shortly.' });
+  };
+
+  const updateField = (fieldId: string, value: string) => {
+    setFormData(prev => ({ ...prev, [fieldId]: value }));
   };
 
   if (submitted) {
@@ -51,6 +57,78 @@ export default function ApplyPage() {
     );
   }
 
+  // Group fields: pair halfWidth fields together
+  const renderFields = () => {
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+    while (i < sortedFields.length) {
+      const field = sortedFields[i];
+      const nextField = sortedFields[i + 1];
+
+      if (field.halfWidth && nextField?.halfWidth) {
+        elements.push(
+          <div key={`pair-${field.id}`} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {renderSingleField(field)}
+            {renderSingleField(nextField)}
+          </div>
+        );
+        i += 2;
+      } else {
+        elements.push(<div key={field.id}>{renderSingleField(field)}</div>);
+        i += 1;
+      }
+    }
+    return elements;
+  };
+
+  const renderSingleField = (field: typeof sortedFields[0]) => {
+    const labelEl = (
+      <Label htmlFor={field.id}>{field.label} {field.required && '*'}</Label>
+    );
+
+    switch (field.type) {
+      case 'textarea':
+        return (
+          <div className="space-y-2">
+            {labelEl}
+            <Textarea id={field.id} placeholder={field.placeholder} value={formData[field.id] || ''}
+              onChange={e => updateField(field.id, e.target.value)} />
+          </div>
+        );
+      case 'file':
+        return (
+          <div className="space-y-2">
+            {labelEl}
+            <Input id={field.id} type="file" accept="image/*,.pdf" className="cursor-pointer" />
+            <p className="text-xs text-muted-foreground">Accepted: JPG, PNG, PDF (Max 5MB)</p>
+          </div>
+        );
+      case 'select':
+        return (
+          <div className="space-y-2">
+            {labelEl}
+            <Select value={formData[field.id] || ''} onValueChange={v => updateField(field.id, v)}>
+              <SelectTrigger><SelectValue placeholder={field.placeholder || 'Select...'} /></SelectTrigger>
+              <SelectContent>
+                {(field.options || []).map(opt => (
+                  <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      default:
+        return (
+          <div className="space-y-2">
+            {labelEl}
+            <Input id={field.id} type={field.type} placeholder={field.placeholder}
+              value={formData[field.id] || ''}
+              onChange={e => updateField(field.id, e.target.value)} />
+          </div>
+        );
+    }
+  };
+
   return (
     <div>
       <section className="green-gradient text-primary-foreground py-16">
@@ -63,54 +141,19 @@ export default function ApplyPage() {
       <section className="py-16 bg-background">
         <div className="container max-w-2xl">
           <form onSubmit={handleSubmit} className="bg-card border rounded-lg p-8 space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name *</Label>
-                <Input id="fullName" placeholder="Enter your full name" value={form.fullName}
-                  onChange={e => setForm(f => ({ ...f, fullName: e.target.value }))} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number *</Label>
-                <Input id="phone" placeholder="+966 XXX XXX XXXX" value={form.phone}
-                  onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
-              </div>
-            </div>
+            {renderFields()}
 
+            {/* Package select - always present */}
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
-              <Input id="email" type="email" placeholder="your@email.com" value={form.email}
-                onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="passport">Passport Number *</Label>
-                <Input id="passport" placeholder="Passport number" value={form.passportNumber}
-                  onChange={e => setForm(f => ({ ...f, passportNumber: e.target.value }))} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="package">Select Package *</Label>
-                <Select value={form.packageId} onValueChange={v => setForm(f => ({ ...f, packageId: v }))}>
-                  <SelectTrigger><SelectValue placeholder="Choose a package" /></SelectTrigger>
-                  <SelectContent>
-                    {packages.map(p => (
-                      <SelectItem key={p.id} value={p.id}>{p.name} - ${p.price.toLocaleString()}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="address">Address *</Label>
-              <Textarea id="address" placeholder="Your full address" value={form.address}
-                onChange={e => setForm(f => ({ ...f, address: e.target.value }))} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="passportCopy">Passport Copy (Upload)</Label>
-              <Input id="passportCopy" type="file" accept="image/*,.pdf" className="cursor-pointer" />
-              <p className="text-xs text-muted-foreground">Accepted: JPG, PNG, PDF (Max 5MB)</p>
+              <Label htmlFor="package">Select Package *</Label>
+              <Select value={selectedPackage} onValueChange={setSelectedPackage}>
+                <SelectTrigger><SelectValue placeholder="Choose a package" /></SelectTrigger>
+                <SelectContent>
+                  {packages.map(p => (
+                    <SelectItem key={p.id} value={p.id}>{p.name} - ${p.price.toLocaleString()}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <Button type="submit" variant="gold" size="lg" className="w-full">Submit Application</Button>

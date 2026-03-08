@@ -47,9 +47,10 @@ export default function AdminDashboard() {
               <tbody>
                 {applications.slice(-5).reverse().map(app => {
                   const pkg = packages.find(p => p.id === app.packageId);
+                  const name = app.data['fullName'] || app.data[Object.keys(app.data)[0]] || 'Unknown';
                   return (
                     <tr key={app.id} className="border-b last:border-0">
-                      <td className="py-3 px-2 text-foreground">{app.fullName}</td>
+                      <td className="py-3 px-2 text-foreground">{name}</td>
                       <td className="py-3 px-2 text-muted-foreground">{pkg?.name || 'Unknown'}</td>
                       <td className="py-3 px-2">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${

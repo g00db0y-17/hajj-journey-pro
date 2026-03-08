@@ -4,12 +4,17 @@ import { useApp } from '@/context/AppContext';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminApplications() {
-  const { applications, packages, updateApplicationStatus } = useApp();
+  const { applications, packages, formFields, updateApplicationStatus } = useApp();
   const { toast } = useToast();
 
   const handleStatusChange = (id: string, status: 'pending' | 'approved' | 'rejected') => {
     updateApplicationStatus(id, status);
     toast({ title: `Application ${status}` });
+  };
+
+  const getFieldLabel = (fieldId: string) => {
+    const field = formFields.find(f => f.id === fieldId);
+    return field?.label || fieldId;
   };
 
   return (
@@ -27,25 +32,16 @@ export default function AdminApplications() {
             return (
               <div key={app.id} className="bg-card border rounded-lg p-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Full Name</p>
-                    <p className="text-sm font-medium text-foreground">{app.fullName}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Email</p>
-                    <p className="text-sm text-foreground">{app.email}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Phone</p>
-                    <p className="text-sm text-foreground">{app.phone}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Passport</p>
-                    <p className="text-sm text-foreground">{app.passportNumber}</p>
-                  </div>
+                  {/* Show all dynamic fields */}
+                  {Object.entries(app.data).filter(([key]) => key !== 'selectedPackage').map(([key, value]) => (
+                    <div key={key}>
+                      <p className="text-xs text-muted-foreground">{getFieldLabel(key)}</p>
+                      <p className="text-sm font-medium text-foreground">{value || '—'}</p>
+                    </div>
+                  ))}
                   <div>
                     <p className="text-xs text-muted-foreground">Package</p>
-                    <p className="text-sm text-foreground">{pkg?.name || 'Unknown'}</p>
+                    <p className="text-sm font-medium text-foreground">{pkg?.name || 'Unknown'}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Date</p>
