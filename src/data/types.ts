@@ -9,15 +9,21 @@ export interface HajjPackage {
   image?: string;
 }
 
+export interface FormField {
+  id: string;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'textarea' | 'file' | 'select' | 'number' | 'date';
+  placeholder: string;
+  required: boolean;
+  options?: string[]; // for select type
+  halfWidth?: boolean; // display in half row
+  order: number;
+}
+
 export interface Application {
   id: string;
-  fullName: string;
-  phone: string;
-  email: string;
-  passportNumber: string;
-  address: string;
   packageId: string;
-  passportCopy?: string;
+  data: Record<string, string>;
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }
@@ -35,6 +41,15 @@ export interface SiteSettings {
     youtube: string;
   };
 }
+
+export const defaultFormFields: FormField[] = [
+  { id: 'fullName', label: 'Full Name', type: 'text', placeholder: 'Enter your full name', required: true, halfWidth: true, order: 1 },
+  { id: 'phone', label: 'Phone Number', type: 'tel', placeholder: '+966 XXX XXX XXXX', required: true, halfWidth: true, order: 2 },
+  { id: 'email', label: 'Email Address', type: 'email', placeholder: 'your@email.com', required: true, halfWidth: false, order: 3 },
+  { id: 'passportNumber', label: 'Passport Number', type: 'text', placeholder: 'Passport number', required: true, halfWidth: true, order: 4 },
+  { id: 'address', label: 'Address', type: 'textarea', placeholder: 'Your full address', required: true, halfWidth: false, order: 6 },
+  { id: 'passportCopy', label: 'Passport Copy (Upload)', type: 'file', placeholder: '', required: false, halfWidth: false, order: 7 },
+];
 
 export const defaultPackages: HajjPackage[] = [
   {
