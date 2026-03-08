@@ -69,8 +69,9 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-primary-foreground/10 py-6">
-        <div className="container text-center text-sm text-primary-foreground/50">
-          © {new Date().getFullYear()} {settings.agencyName}. All rights reserved.
+        <div className="container flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-primary-foreground/50">
+          <span>© {new Date().getFullYear()} {settings.agencyName}. All rights reserved.</span>
+          <Link to="/admin/login" className="hover:text-secondary transition-colors">Admin Login</Link>
         </div>
       </div>
     </footer>
